@@ -1,8 +1,43 @@
 # UVM-Based SPI Memory Controller Verification
 
-This project implements a **complete UVM verification environment** for an **SPI memory controller**, validating correct functionality across **read, write, reset, and error scenarios**. The design under test (DUT) models an SPI interface connected to an internal memory, while the verification environment ensures **protocol correctness, data integrity, and error handling**.
+`SPI` · `SYSTEMVERILOG` · `UVM`
+
+Serial memory controller with separate transaction-level and pin-level UVM exercises.
+
+## How it works
+
+The controller packs data, address and operation into 17 bits. Writes shift the command and payload. Reads send the operation and address, wait for ready and capture eight bits. Addresses above 31 enter the error state.
+
+**Request → Controller FSM → Serial memory**
+
+[Start with the source](SPI_memory_controller/DUT.sv) · [Related implementation](SPI_memory_controller/verification_environment/scoreboard.sv)
+
+## Reproduction notes
+
+Compile SPI_memory_controller/DUT.sv with SPI_memory_controller/verification_environment/FULL_TB.sv in a UVM-enabled simulator. Select tb. The default test starts wrrdb. Compile native_SPI_signals separately.
+
+## Verification matrix
+
+| Requirement | Method | Status |
+|---|---|---|
+| Memory readback | Address-indexed UVM scoreboard | Implemented |
+| Boundary behavior | Write 0xA5 to 31, read it back, then access 32. Require err and inactive chip select on the invalid command. Re-read 31 to detect corruption. | Proposed regression |
+| Coverage closure | Collect per-seed results and cross coverage | Unconfirmed |
+
+## Review note
+
+Both scoreboard variants log a read mismatch with uvm_info. Raise uvm_error and require an error count of zero at regression exit.
+
+[View the existing project image](SPI_memory_controller/verification_environment/waveform/Screenshot%202026-02-05%20175821.png)
 
 ---
+
+[Gagandeep L S](https://github.com/Gagandeep-25) · [Project files](https://github.com/Gagandeep-25/SPI_memory_controller_verification)
+
+---
+
+<details>
+<summary>Original project notes and supporting material</summary>
 
 ## 📌 Design Overview
 
@@ -181,3 +216,4 @@ All sequences use **constrained randomization** and explicit operation selection
 
 This project is intended for **learning and demonstration purposes**, while closely following **industry-standard verification practices**.
 
+</details>
